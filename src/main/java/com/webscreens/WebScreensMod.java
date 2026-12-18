@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
@@ -35,9 +36,9 @@ public class WebScreensMod implements ModInitializer {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(output -> output.accept(SCREEN_PLACER));
 
-		PayloadTypeRegistry.playS2C().register(Payloads.Sync.TYPE, Payloads.Sync.CODEC);
-		PayloadTypeRegistry.playC2S().register(Payloads.Edit.TYPE, Payloads.Edit.CODEC);
-		PayloadTypeRegistry.playC2S().register(Payloads.Destroy.TYPE, Payloads.Destroy.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Payloads.Sync.TYPE, Payloads.Sync.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.Edit.TYPE, Payloads.Edit.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.Destroy.TYPE, Payloads.Destroy.CODEC);
 
 		ServerLifecycleEvents.SERVER_STARTED.register(ScreenStore::load);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ScreenStore.save());
@@ -72,6 +73,6 @@ public class WebScreensMod implements ModInitializer {
 
 	/** Owner or an operator may change or destroy a screen. */
 	private static boolean canEdit(ServerPlayer player, ScreenData s) {
-		return player.getUUID().toString().equals(s.owner) || player.hasPermissions(2);
+		return player.getUUID().toString().equals(s.owner) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 }

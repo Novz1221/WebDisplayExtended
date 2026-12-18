@@ -138,7 +138,7 @@ public class WebScreensClient implements ClientModInitializer {
 
 		// Right-click: on a screen = use it (or settings when holding the Screen Placer / in placement mode).
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (!level.isClientSide || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+			if (!level.isClientSide() || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 			Minecraft mc = Minecraft.getInstance();
 			boolean tool = PlacementTool.active || player.getItemInHand(hand).is(WebScreensMod.SCREEN_PLACER);
 

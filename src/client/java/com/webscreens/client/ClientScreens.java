@@ -71,7 +71,7 @@ final class ClientScreens {
 	static ScreenData nearest() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return null;
-		String dim = mc.level.dimension().location().toString();
+		String dim = mc.level.dimension().identifier().toString();
 		Vec3 me = mc.player.position();
 		ScreenData best = null;
 		double bestD = 8 * 8;
@@ -93,7 +93,7 @@ final class ClientScreens {
 
 	/** The screen attached to this block face, if any. */
 	static ScreenData findAt(Level level, BlockPos pos, Direction face) {
-		String dim = level.dimension().location().toString();
+		String dim = level.dimension().identifier().toString();
 		for (ScreenData s : screens) {
 			if (s.dim.equals(dim) && s.dir() == face && s.contains(pos)) return s;
 		}
@@ -104,7 +104,7 @@ final class ClientScreens {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
 		tickCount++;
-		String dim = mc.level.dimension().location().toString();
+		String dim = mc.level.dimension().identifier().toString();
 		Vec3 me = mc.player.position();
 		for (ScreenData s : screens) {
 			if (!s.dim.equals(dim)) continue;
@@ -128,7 +128,7 @@ final class ClientScreens {
 		if (mc.level == null || mc.getEntityRenderDispatcher().camera == null) return;
 		PoseStack stack = ctx.poseStack();
 		SubmitNodeCollector collector = ctx.submitNodeCollector();
-		String dim = mc.level.dimension().location().toString();
+		String dim = mc.level.dimension().identifier().toString();
 		Vec3 cam = ctx.levelState().cameraRenderState.pos;
 		org.joml.Vector3fc look = mc.getEntityRenderDispatcher().camera.forwardVector();
 

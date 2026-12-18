@@ -24,7 +24,7 @@ final class PlacementTool {
 
 	private static void say(String text) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null) mc.player.displayClientMessage(Component.literal(text), true);
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal(text));
 	}
 
 	static void reset() {
@@ -45,7 +45,7 @@ final class PlacementTool {
 			say("Click the side of a wall, not the top or bottom.");
 			return;
 		}
-		String dim = level.dimension().location().toString();
+		String dim = level.dimension().identifier().toString();
 		boolean samePlane = firstPos != null && firstDim.equals(dim) && firstFace == face
 				&& (face.getAxis() == Direction.Axis.Z ? firstPos.getZ() == pos.getZ() : firstPos.getX() == pos.getX());
 		if (!samePlane) {
@@ -70,7 +70,7 @@ final class PlacementTool {
 		s.fps = ClientConfig.defaultFps;
 		s.dpi = ClientConfig.defaultDpi;
 		s.owner = mc.player.getUUID().toString();
-		s.ownerName = mc.player.getGameProfile().getName();
+		s.ownerName = mc.player.getName().getString();
 		firstPos = null;
 
 		if (s.blocksW() > ScreenStore.MAX_SIZE || s.blocksH() > ScreenStore.MAX_SIZE) {
