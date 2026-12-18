@@ -47,7 +47,7 @@ final class ManagerScreen extends Screen {
 			String url = s.url.length() > 28 ? s.url.substring(0, 28) + "..." : s.url;
 			addRenderableWidget(Button.builder(
 					Component.literal((idx + 1) + ". " + s.blocksW() + "x" + s.blocksH() + "  " + url),
-					b -> minecraft.setScreen(new SettingsScreen(s, this))
+					b -> minecraft.gui.setScreen(new SettingsScreen(s, this))
 			).bounds(x, y + i * 24, w, 20).build());
 		}
 
@@ -60,13 +60,13 @@ final class ManagerScreen extends Screen {
 		addRenderableWidget(next);
 
 		addRenderableWidget(Button.builder(Component.literal("Defaults for new screens..."),
-				b -> minecraft.setScreen(new DefaultsScreen(this))).bounds(x, ny + 26, w, 20).build());
+				b -> minecraft.gui.setScreen(new DefaultsScreen(this))).bounds(x, ny + 26, w, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x, ny + 50, w, 20).build());
 	}
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override

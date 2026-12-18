@@ -5,7 +5,7 @@ import com.webscreens.Payloads;
 import com.webscreens.ScreenData;
 import com.webscreens.WebScreensMod;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Supplier;
 
@@ -40,26 +40,26 @@ public class WebScreensClient implements ClientModInitializer {
 				(payload, context) -> ClientScreens.onSync(payload.json()));
 
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.webscreens.menu",
-				GLFW.GLFW_KEY_K, CATEGORY));
+				InputConstants.KEY_K, CATEGORY));
 		settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.webscreens.settings",
-				GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+				InputConstants.UNKNOWN.getValue(), CATEGORY));
 		ClientConfig.load();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			ClientScreens.tick();
 			while (menuKey.consumeClick()) {
-				if (client.screen == null) client.setScreen(new ManagerScreen(null));
+				if (client.gui.screen() == null) client.gui.setScreen(new ManagerScreen(null));
 			}
 			while (settingsKey.consumeClick()) {
-				if (client.screen != null) continue;
+				if (client.gui.screen() != null) continue;
 				ScreenData target = lookedAtScreen(client);
 				if (target == null) target = ClientScreens.nearest();
-				if (target != null) client.setScreen(new SettingsScreen(target));
+				if (target != null) client.gui.setScreen(new SettingsScreen(target));
 			}
 			Supplier<Screen> open = pendingOpen;
-			if (open != null && client.screen == null) {
+			if (open != null && client.gui.screen() == null) {
 				pendingOpen = null;
-				client.setScreen(open.get());
+				client.gui.setScreen(open.get());
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(ClientScreens::render);
@@ -81,8 +81,8 @@ public class WebScreensClient implements ClientModInitializer {
 		});
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-				ClientCommandManager.literal("webscreens")
-						.then(ClientCommandManager.literal("place").executes(ctx -> {
+				ClientCommands.literal("webscreens")
+						.then(ClientCommands.literal("place").executes(ctx -> {
 							if (ScreenActions.serverMode) {
 								ctx.getSource().sendFeedback(Component.literal("This server has Web Screens: use the Screen Placer item."));
 							} else {
@@ -90,7 +90,7 @@ public class WebScreensClient implements ClientModInitializer {
 							}
 							return Command.SINGLE_SUCCESS;
 						}))
-						.then(ClientCommandManager.literal("fullscreen").executes(ctx -> {
+						.then(ClientCommands.literal("fullscreen").executes(ctx -> {
 							Minecraft mc = Minecraft.getInstance();
 							ScreenData s = lookedAtScreen(mc);
 							if (s == null) s = ClientScreens.nearest();
@@ -102,7 +102,7 @@ public class WebScreensClient implements ClientModInitializer {
 							}
 							return Command.SINGLE_SUCCESS;
 						}))
-						.then(ClientCommandManager.literal("stats").executes(ctx -> {
+						.then(ClientCommands.literal("stats").executes(ctx -> {
 							Minecraft mc = Minecraft.getInstance();
 							ScreenData s = lookedAtScreen(mc);
 							if (s == null) s = ClientScreens.nearest();
@@ -111,11 +111,11 @@ public class WebScreensClient implements ClientModInitializer {
 									? "No active screen nearby." : b.stats()));
 							return Command.SINGLE_SUCCESS;
 						}))
-						.then(ClientCommandManager.literal("menu").executes(ctx -> {
+						.then(ClientCommands.literal("menu").executes(ctx -> {
 							pendingOpen = () -> new ManagerScreen(null);
 							return Command.SINGLE_SUCCESS;
 						}))
-						.then(ClientCommandManager.literal("settings").executes(ctx -> {
+						.then(ClientCommands.literal("settings").executes(ctx -> {
 							Minecraft mc = Minecraft.getInstance();
 							ScreenData s = lookedAtScreen(mc);
 							if (s == null) s = ClientScreens.nearest();
@@ -145,10 +145,10 @@ public class WebScreensClient implements ClientModInitializer {
 			ScreenData s = ClientScreens.findAt(level, hit.getBlockPos(), hit.getDirection());
 			if (s != null) {
 				if (tool) {
-					mc.setScreen(new SettingsScreen(s));
+					mc.gui.setScreen(new SettingsScreen(s));
 				} else {
 					BridgeBrowser b = ClientScreens.browserOf(s);
-					if (b != null) mc.setScreen(new ControlScreen(b));
+					if (b != null) mc.gui.setScreen(new ControlScreen(b));
 				}
 				return InteractionResult.SUCCESS;
 			}

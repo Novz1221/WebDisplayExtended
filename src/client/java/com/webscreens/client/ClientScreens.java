@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.webscreens.ScreenData;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -123,13 +123,13 @@ final class ClientScreens {
 		}
 	}
 
-	static void render(LevelSubmitContext ctx) {
+	static void render(LevelRenderContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.getEntityRenderDispatcher().camera == null) return;
 		PoseStack stack = ctx.poseStack();
 		SubmitNodeCollector collector = ctx.submitNodeCollector();
 		String dim = mc.level.dimension().identifier().toString();
-		Vec3 cam = ctx.levelState().cameraRenderState.pos;
+		Vec3 cam = mc.getEntityRenderDispatcher().camera.position();
 		org.joml.Vector3fc look = mc.getEntityRenderDispatcher().camera.forwardVector();
 
 		for (ScreenData s : screens) {

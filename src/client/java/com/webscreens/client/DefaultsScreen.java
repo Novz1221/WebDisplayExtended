@@ -62,7 +62,7 @@ final class DefaultsScreen extends Screen {
 			ClientConfig.defaultDpi = Math.max(24, Math.min(768, Integer.parseInt(dpiBox.getValue().trim())));
 		} catch (NumberFormatException ignored) { }
 		ClientConfig.save();
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override
