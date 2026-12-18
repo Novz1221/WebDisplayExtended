@@ -3,16 +3,16 @@ package com.webscreens.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.webscreens.ScreenData;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.minecraft.client.Camera;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -123,24 +123,23 @@ final class ClientScreens {
 		}
 	}
 
-	static void render(WorldRenderContext ctx) {
+	static void render(LevelSubmitContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null) return;
-		PoseStack stack = ctx.matrixStack();
-		MultiBufferSource consumers = ctx.consumers();
-		Camera camera = ctx.camera();
-		if (stack == null || consumers == null || camera == null) return;
+		if (mc.level == null || mc.getEntityRenderDispatcher().camera == null) return;
+		PoseStack stack = ctx.poseStack();
+		SubmitNodeCollector collector = ctx.submitNodeCollector();
 		String dim = mc.level.dimension().location().toString();
-		Vec3 cam = camera.getPosition();
+		Vec3 cam = ctx.levelState().cameraRenderState.pos;
+		org.joml.Vector3fc look = mc.getEntityRenderDispatcher().camera.forwardVector();
 
 		for (ScreenData s : screens) {
 			if (!s.dim.equals(dim)) continue;
 			BridgeBrowser b = BROWSERS.get(s.id);
 			if (b == null) continue;
-			boolean visible = isVisible(s, cam, camera);
+			boolean visible = isVisible(s, cam, look);
 			b.setActive(visible);
 			if (!visible) continue; // not in front of the camera: no texture upload, no drawing
-			ResourceLocation tex = b.texture();
+			Identifier tex = b.texture();
 			if (tex == null) continue;
 
 			// Distance based extras: capture scale (level of detail) and the gap to the wall (depth precision).
@@ -154,22 +153,19 @@ final class ClientScreens {
 			b.setLod(want >= 0.85 ? 100 : want >= 0.6 ? 70 : want >= 0.42 ? 50 : want >= 0.3 ? 35 : 25);
 			double eps = Math.min(0.2, EPS + 0.0035 * dist);
 
-			RenderType type = RenderType.entityCutoutNoCull(tex);
-			VertexConsumer vc = consumers.getBuffer(type);
 			stack.pushPose();
 			stack.translate(-cam.x, -cam.y, -cam.z);
-			drawQuad(stack, vc, s, b.reqW / (double) b.reqH, eps);
+			collector.submitCustomGeometry(stack, RenderTypes.entityCutout(tex),
+					(pose, vc) -> drawQuad(pose, vc, s, b.reqW / (double) b.reqH, eps));
 			stack.popPose();
-			if (consumers instanceof MultiBufferSource.BufferSource bs) bs.endBatch(type);
 		}
 	}
 
 	/** Cheap visibility test: in front of the camera (allowing for the screen's size) and on the open side of the wall. */
-	private static boolean isVisible(ScreenData s, Vec3 cam, Camera camera) {
+	private static boolean isVisible(ScreenData s, Vec3 cam, org.joml.Vector3fc look) {
 		double cx = (s.minX + s.maxX + 1) / 2.0, cy = (s.minY + s.maxY + 1) / 2.0, cz = (s.minZ + s.maxZ + 1) / 2.0;
 		double dx = cx - cam.x, dy = cy - cam.y, dz = cz - cam.z;
 		double radius = 0.5 * Math.sqrt(s.blocksW() * (double) s.blocksW() + s.blocksH() * (double) s.blocksH()) + 1;
-		org.joml.Vector3f look = camera.getLookVector();
 		double along = dx * look.x() + dy * look.y() + dz * look.z();
 		if (along < -radius) return false;
 		if (dx * dx + dy * dy + dz * dz > destroyDist() * destroyDist()) return false;
@@ -181,7 +177,7 @@ final class ClientScreens {
 		return camSide > -0.5;
 	}
 
-	private static void drawQuad(PoseStack stack, VertexConsumer vc, ScreenData s, double browserAspect, double eps) {
+	private static void drawQuad(PoseStack.Pose pose, VertexConsumer vc, ScreenData s, double browserAspect, double eps) {
 		Direction d = s.dir();
 		boolean zFace = d.getAxis() == Direction.Axis.Z;
 		// The viewer's right-hand side, looking at the face from outside, is the counter-clockwise neighbour.
@@ -211,7 +207,6 @@ final class ClientScreens {
 		if (zFace) plane = d.getStepZ() > 0 ? s.maxZ + 1 + eps : s.minZ - eps;
 		else plane = d.getStepX() > 0 ? s.maxX + 1 + eps : s.minX - eps;
 
-		PoseStack.Pose pose = stack.last();
 		float nx = d.getStepX(), nz = d.getStepZ();
 		vertex(vc, pose, zFace, left, top, plane, 0f, 0f, nx, nz);
 		vertex(vc, pose, zFace, left, bottom, plane, 0f, 1f, nx, nz);
@@ -227,7 +222,7 @@ final class ClientScreens {
 				.setColor(255, 255, 255, 255)
 				.setUv(u, v)
 				.setOverlay(OverlayTexture.NO_OVERLAY)
-				.setLight(LightTexture.FULL_BRIGHT)
+				.setLight(LightCoordsUtil.FULL_BRIGHT)
 				.setNormal(pose, nx, 0f, nz);
 	}
 }

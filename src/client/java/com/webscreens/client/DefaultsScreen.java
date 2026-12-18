@@ -1,6 +1,6 @@
 package com.webscreens.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -44,7 +44,6 @@ final class DefaultsScreen extends Screen {
 
 		dpiBox = new EditBox(font, x + 60, y + 48, w - 60, 20, Component.literal("DPI"));
 		dpiBox.setMaxLength(3);
-		dpiBox.setFilter(t -> t.matches("\\d{0,3}"));
 		dpiBox.setValue(String.valueOf(ClientConfig.defaultDpi));
 		dpiBox.setHint(Component.literal("96 = normal"));
 		addRenderableWidget(dpiBox);
@@ -67,12 +66,12 @@ final class DefaultsScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		super.render(g, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(g, mouseX, mouseY, delta);
 		int y = Math.max(40, height / 2 - 60);
-		g.drawCenteredString(font, title, width / 2, y - 20, 0xFFFFFFFF);
-		g.drawString(font, "DPI", width / 2 - 150, y + 54, 0xFFFFFFFF);
-		g.drawCenteredString(font, Component.literal("Lower values are lighter on the phone. Existing screens keep their own settings."),
+		g.centeredText(font, title, width / 2, y - 20, 0xFFFFFFFF);
+		g.text(font, "DPI", width / 2 - 150, y + 54, 0xFFFFFFFF);
+		g.centeredText(font, Component.literal("Lower values are lighter on the phone. Existing screens keep their own settings."),
 				width / 2, y + 132, 0xFF888888);
 	}
 }

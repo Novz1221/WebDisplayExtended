@@ -1,7 +1,7 @@
 package com.webscreens.client;
 
 import com.webscreens.ScreenData;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -85,7 +85,6 @@ final class SettingsScreen extends Screen {
 		dpiRowY = y;
 		dpiBox = new EditBox(font, x + 60, y, w - 60, 20, Component.literal("DPI"));
 		dpiBox.setMaxLength(3);
-		dpiBox.setFilter(t -> t.matches("\\d{0,3}"));
 		dpiBox.setValue(String.valueOf(data.dpi));
 		dpiBox.setHint(Component.literal("96 = normal"));
 		addRenderableWidget(dpiBox);
@@ -135,12 +134,12 @@ final class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		super.render(g, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(g, mouseX, mouseY, delta);
 		int y = Math.max(20, height / 2 - 100);
-		g.drawCenteredString(font, title, width / 2, y - 14, 0xFFFFFFFF);
-		g.drawString(font, "Address (URL)", width / 2 - 150, y + 2, 0xFFAAAAAA);
-		g.drawString(font, "DPI", width / 2 - 150, dpiRowY + 6, 0xFFFFFFFF);
+		g.centeredText(font, title, width / 2, y - 14, 0xFFFFFFFF);
+		g.text(font, "Address (URL)", width / 2 - 150, y + 2, 0xFFAAAAAA);
+		g.text(font, "DPI", width / 2 - 150, dpiRowY + 6, 0xFFFFFFFF);
 	}
 
 	private static final class VolumeSlider extends AbstractSliderButton {

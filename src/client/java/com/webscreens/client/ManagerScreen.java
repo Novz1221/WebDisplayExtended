@@ -2,7 +2,7 @@ package com.webscreens.client;
 
 import com.webscreens.ScreenData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -70,16 +70,16 @@ final class ManagerScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		super.render(g, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(g, mouseX, mouseY, delta);
 		int top = Math.max(34, height / 2 - 96);
-		g.drawCenteredString(font, title, width / 2, top - 20, 0xFFFFFFFF);
+		g.centeredText(font, title, width / 2, top - 20, 0xFFFFFFFF);
 		if (list.isEmpty()) {
-			g.drawCenteredString(font, Component.literal("No screens yet. Use the Screen Placer item or /webscreens place."),
+			g.centeredText(font, Component.literal("No screens yet. Use the Screen Placer item or /webscreens place."),
 					width / 2, top + 40, 0xFFAAAAAA);
 		} else {
 			int pages = Math.max(1, (list.size() + PER_PAGE - 1) / PER_PAGE);
-			g.drawCenteredString(font, Component.literal("Page " + (page + 1) + " / " + pages + "  (closest first)"),
+			g.centeredText(font, Component.literal("Page " + (page + 1) + " / " + pages + "  (closest first)"),
 					width / 2, top + PER_PAGE * 24 + 10, 0xFFAAAAAA);
 		}
 	}

@@ -5,7 +5,7 @@ import com.webscreens.ScreenData;
 import com.webscreens.WebScreensMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
@@ -47,7 +47,7 @@ final class BridgeBrowser {
 	private String mappedPath;
 	private MappedByteBuffer map;
 	private DynamicTexture tex;
-	private ResourceLocation texId;
+	private Identifier texId;
 	private int texW, texH, generation;
 
 	BridgeBrowser(ScreenData s) {
@@ -203,7 +203,7 @@ final class BridgeBrowser {
 	}
 
 	/** Texture with the latest frame (render thread only), or null until the first frame arrived. */
-	ResourceLocation texture() {
+	Identifier texture() {
 		if (closed) return null;
 		String path = framePath;
 		int fw = frameW, fh = frameH;
@@ -232,7 +232,6 @@ final class BridgeBrowser {
 				final int gen = ++generation;
 				tex = new DynamicTexture(() -> "webscreens/" + id + "/" + gen, image);
 				texId = WebScreensMod.id("screen/" + id + "/" + gen);
-				tex.setFilter(true, false); // smooth scaling: nearest sampling shimmers when the screen moves
 				Minecraft.getInstance().getTextureManager().register(texId, tex);
 				texW = fw;
 				texH = fh;

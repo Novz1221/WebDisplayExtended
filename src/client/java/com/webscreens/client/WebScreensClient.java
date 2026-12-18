@@ -1,6 +1,5 @@
 package com.webscreens.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import com.webscreens.Payloads;
 import com.webscreens.ScreenData;
@@ -9,10 +8,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -30,6 +29,8 @@ public class WebScreensClient implements ClientModInitializer {
 	/** Set by the command; opened from the tick, after the chat screen has closed itself. */
 	private static volatile Supplier<Screen> pendingOpen;
 
+	private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(WebScreensMod.id("webscreens"));
+
 	private static KeyMapping menuKey;
 	private static KeyMapping settingsKey;
 
@@ -38,10 +39,10 @@ public class WebScreensClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Sync.TYPE,
 				(payload, context) -> ClientScreens.onSync(payload.json()));
 
-		menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.webscreens.menu",
-				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.webscreens"));
-		settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.webscreens.settings",
-				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.webscreens"));
+		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.webscreens.menu",
+				GLFW.GLFW_KEY_K, CATEGORY));
+		settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.webscreens.settings",
+				GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 		ClientConfig.load();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -61,7 +62,7 @@ public class WebScreensClient implements ClientModInitializer {
 				client.setScreen(open.get());
 			}
 		});
-		WorldRenderEvents.AFTER_ENTITIES.register(ClientScreens::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(ClientScreens::render);
 
 		// Server with the mod: screens come from the server. Any other server: screens stay on this client.
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
