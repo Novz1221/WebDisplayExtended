@@ -1,6 +1,8 @@
 # Web Screens
 This Project Fully Ai Generated
 
+# Beta Mod
+
 A Fabric mod for Minecraft **26.3** that shows web pages on walls, rendered through the **Android WebView** hosted by the launcher. It is built to be used on a phone , not on a PC.
 
 > **Status: experimental.** It was built and tested step by step on a phone. Some parts (see [Limitations](#limitations)) are not finished yet.
@@ -21,14 +23,16 @@ A Fabric mod for Minecraft **26.3** that shows web pages on walls, rendered thro
 
 | Component | Notes |
 |---|---|
-| Minecraft | 26.3 |
+| Minecraft | 1.21.4-1.21.8 |
 | Loader | Fabric Loader 0.20.1 or newer |
 | Java | 25 |
-| Fabric API | 0.169.4+26.3 or newer |
+| Fabric API |  newer |
 | Launcher | MJ Extended with **WebView** (`webbridge.dex`) installed. Other Launcher Soon |
 | Mod Menu | Optional (adds a Configure button). Use version 21.0.3 for 26.3 |
 
 Download Launcher  [Whatsapp Update](https://whatsapp.com/channel/0029Vb9d0rgFSAtB0FOyql1m).
+
+[Github](https://github.com/Novz1221/MojoExtended-1.0)
 
 Without the WebView the mod still loads, but screens only show "Waiting for the Android WebView ...".
 
